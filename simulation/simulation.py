@@ -69,12 +69,24 @@ def run_simulation(target_object: SpaceObject, other_objects: List[SpaceObject],
 
     threats = []
     skipped = []
+    trajectories = {
+        "target": target_trajectory,
+        "others": {},
+    }
 
     for obj in other_objects:
         try:
             obj_trajectory = generate_trajectory(
                 obj, _epoch_from_object(target_object), duration_seconds, step_seconds
             )
+
+            trajectories["others"][str(obj.catalog_id)] = {
+                "name": obj.name,
+                "catalog_id": obj.catalog_id,
+                "object_type": obj.object_type,
+                "points": obj_trajectory,
+            }
+
             approach = calculate_closest_approach(
                 target_trajectory, obj_trajectory,
                 name_a=target_object.name, name_b=obj.name,
@@ -109,6 +121,7 @@ def run_simulation(target_object: SpaceObject, other_objects: List[SpaceObject],
         },
         "objects_checked": len(other_objects),
         "objects_skipped": skipped,
+         "trajectories": trajectories,
         "threats": threats,
         "data_disclaimer": (
             "Positions are computed from latest publicly available orbital "
